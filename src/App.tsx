@@ -27,10 +27,12 @@ import { TripGuideDrawer, type DrawerTab } from './components/TripGuideDrawer';
 import { EtiquetteModal } from './components/EtiquetteModal';
 import { JapanHeritageMap } from './components/JapanHeritageMap';
 import { JapanesePatternDivider } from './components/JapaneseDividers';
+import { WelcomeCurtain3D } from './components/WelcomeCurtain3D';
 
 const TRIP_STORAGE_KEY = 'japan_heritage_trip_ids';
 const VISITED_STORAGE_KEY = 'japan_heritage_visited_ids';
 const VISITED_STAMPS_STORAGE_KEY = 'japan_heritage_visited_stamps';
+const WELCOME_3D_SESSION_KEY = 'nihon_heritage_welcome_3d_seen';
 
 const FILTER_OPTIONS: FilterMode[] = ['all', 'cultural', 'natural', 'free', 'trip', 'visited'];
 const SEASON_OPTIONS: SeasonFilter[] = ['all', 'spring', 'summer', 'autumn', 'winter'];
@@ -107,6 +109,30 @@ function HeritageAtlasApp() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [focusedAiSite, setFocusedAiSite] = useState<HeritageSite | null>(null);
   const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
+  const [showWelcome3d, setShowWelcome3d] = useState<boolean>(() => {
+    try {
+      if (typeof window === 'undefined') return false;
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        return false;
+      }
+      return window.sessionStorage.getItem(WELCOME_3D_SESSION_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleCompleteWelcome3d = () => {
+    try {
+      window.sessionStorage.setItem(WELCOME_3D_SESSION_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    setShowWelcome3d(false);
+  };
+
+  const handleReplayWelcome3d = () => {
+    setShowWelcome3d(true);
+  };
 
   const visitedIds = useMemo(() => Object.keys(visitedStamps), [visitedStamps]);
 
@@ -245,6 +271,12 @@ function HeritageAtlasApp() {
       id="top"
       className="washi-canvas min-h-screen text-[#1C1B18] transition-colors dark:text-[#F5F2EB]"
     >
+      {/* Cinematic 3D Shoji Opening Curtain ("Welcome to Japan / 日本へようこそ") */}
+      <WelcomeCurtain3D
+        isOpen={showWelcome3d}
+        onComplete={handleCompleteWelcome3d}
+      />
+
       {/* Sticky Glass Navbar with Animated 日 Hanko Logo & ⌘K Search */}
       <Navbar
         tripCount={tripIds.length}
@@ -263,6 +295,7 @@ function HeritageAtlasApp() {
         onOpenEtiquette={() => setEtiquetteOpen(true)}
         onOpenAiGuide={() => openDrawer('guide')}
         onOpenPassport={() => openDrawer('passport')}
+        onReplayWelcome3d={handleReplayWelcome3d}
       />
 
       {/* Delicate Seigaiha (Wave) Archival Divider */}

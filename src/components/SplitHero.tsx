@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Map as MapIcon,
+  RotateCcw,
   Sparkles,
   Stamp,
   SunMedium,
@@ -15,6 +16,11 @@ import type { HeritageSite } from '../types/heritage';
 import { useLanguage } from '../i18n/LanguageContext';
 import { SpeakButton } from './SpeakButton';
 import { ArchivalPlate } from './ArchivalPlate';
+import {
+  LayeredJapanBackdrop3D,
+  SakuraEmberField,
+  usePrefersReducedMotion,
+} from './HeroAtmosphere3D';
 
 interface SplitHeroProps {
   allSites: HeritageSite[];
@@ -24,6 +30,7 @@ interface SplitHeroProps {
   onOpenEtiquette: () => void;
   onOpenAiGuide: () => void;
   onOpenPassport: () => void;
+  onReplayWelcome3d: () => void;
 }
 
 function useJapanGoldenHour() {
@@ -77,9 +84,11 @@ export function SplitHero({
   onOpenEtiquette,
   onOpenAiGuide,
   onOpenPassport,
+  onReplayWelcome3d,
 }: SplitHeroProps) {
   const { language, t } = useLanguage();
   const goldenHour = useJapanGoldenHour();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const featuredSites = useMemo(
     () => allSites.filter((s) => Boolean(s.imageUrl)),
@@ -88,7 +97,7 @@ export function SplitHero({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [tilt, setTilt] = useState({ x: 0, y: 0, rx: 0, ry: 0 });
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
 
   const markImageFailed = (id: string) => {
@@ -103,19 +112,43 @@ export function SplitHero({
     return () => window.clearInterval(timer);
   }, [isPaused, featuredSites.length]);
 
+  // Subtle mobile gyroscope 3D tilt listener (disabled when prefers-reduced-motion is active)
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') return;
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.beta == null || e.gamma == null) return;
+      const clampedGamma = Math.max(-25, Math.min(25, e.gamma));
+      const clampedBeta = Math.max(-25, Math.min(25, e.beta - 45));
+      setTilt({
+        x: (clampedGamma / 25) * -14,
+        y: (clampedBeta / 25) * -10,
+        rx: (clampedBeta / 25) * -7,
+        ry: (clampedGamma / 25) * 9,
+      });
+    };
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    return () => window.removeEventListener('deviceorientation', handleOrientation, true);
+  }, [prefersReducedMotion]);
+
   const activeSite = featuredSites[activeIndex] ?? allSites[0];
   const nextSite = featuredSites[(activeIndex + 1) % featuredSites.length];
   const thirdSite = featuredSites[(activeIndex + 2) % featuredSites.length];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (prefersReducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
     const relY = (e.clientY - rect.top) / rect.height - 0.5;
-    setParallax({ x: relX * -14, y: relY * -10 });
+    setTilt({
+      x: relX * -16,
+      y: relY * -12,
+      rx: relY * -8.5,
+      ry: relX * 10.5,
+    });
   };
 
-  const handleMouseLeave = () => {
-    setParallax({ x: 0, y: 0 });
+  const handleHeroMouseLeave = () => {
+    setTilt({ x: 0, y: 0, rx: 0, ry: 0 });
     setIsPaused(false);
   };
 
@@ -126,15 +159,29 @@ export function SplitHero({
   return (
     <section
       aria-label={t.hero.featuredSanctuary}
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={handleHeroMouseLeave}
       className="relative overflow-hidden border-b border-[#DFD6C3] dark:border-[#2F2B25]"
     >
+      {/* Floating 3D Sakura Petals (Light) & Warm Golden Lantern Embers (Dark) across Hero */}
+      <div className="pointer-events-none absolute inset-0 z-20">
+        <SakuraEmberField density="hero" />
+      </div>
+
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch lg:grid-cols-12">
-        {/* LEFT SPLIT: Washi Paper Canvas with Vertical Watermark & Editorial Typography */}
-        <div className="relative flex flex-col justify-between bg-[#F7F4EC]/75 px-5 py-10 sm:px-8 lg:col-span-6 lg:border-r lg:border-[#DFD6C3] lg:px-12 lg:py-16 dark:bg-[#141311]/75 dark:lg:border-[#2F2B25]">
+        {/* LEFT SPLIT: Washi Paper Canvas with 3D Mount Fuji/Torii Watermark & Editorial Typography */}
+        <div className="relative flex flex-col justify-between overflow-hidden bg-[#F7F4EC]/75 px-5 py-10 sm:px-8 lg:col-span-6 lg:border-r lg:border-[#DFD6C3] lg:px-12 lg:py-16 dark:bg-[#141311]/75 dark:lg:border-[#2F2B25]">
+          {/* Minimalist 3D Layered Torii Gate & Mount Fuji Silhouette Backdrop */}
+          <LayeredJapanBackdrop3D
+            tiltX={prefersReducedMotion ? 0 : tilt.x}
+            tiltY={prefersReducedMotion ? 0 : tilt.y}
+            variant="hero"
+          />
+
           {/* Traditional Woodblock Vertical Typography Watermark (日本遺産 · 世界遺産) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none hidden xl:flex flex-col items-center gap-4 absolute right-6 top-12 bottom-12 justify-between"
+            className="pointer-events-none select-none hidden xl:flex flex-col items-center gap-4 absolute right-6 top-12 bottom-12 justify-between z-10"
           >
             <span className="writing-vertical-rl font-editorial text-lg tracking-[0.42em] text-[#A88B56]/35 dark:text-[#C4A86E]/25">
               日本遺産・世界遺産
@@ -146,8 +193,21 @@ export function SplitHero({
           </div>
 
           <div className="relative z-10 max-w-xl xl:pr-12">
+            {/* Bilingual Synced 3D Welcome Lockup */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+              <span className="font-editorial text-sm font-semibold tracking-[0.16em] text-[#B8332A] vermilion-glow dark:text-[#F08A7B]">
+                {t.welcome3d.headline}
+              </span>
+              <span aria-hidden="true" className="text-[#A88B56]/70">
+                ·
+              </span>
+              <span className="font-editorial text-sm tracking-[0.18em] text-[#7A6642] dark:text-[#D5BC87]">
+                {t.welcome3d.subtitle}
+              </span>
+            </div>
+
             {/* Editorial Monograph Kicker */}
-            <p className="font-mono-num text-[11px] font-medium tracking-[0.2em] text-[#B8332A] dark:text-[#F08A7B]">
+            <p className="mt-2 font-mono-num text-[11px] font-medium tracking-[0.2em] text-stone-500 dark:text-stone-400">
               {t.hero.kicker}
             </p>
 
@@ -211,22 +271,32 @@ export function SplitHero({
               <span>{t.hero.ribbonFree}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenPassport}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#B8332A]/35 bg-[#B8332A]/8 px-3 py-1 font-mono-num text-[11px] font-semibold text-[#B8332A] transition-colors hover:bg-[#B8332A]/15 dark:border-[#E06B60]/35 dark:bg-[#B8332A]/20 dark:text-[#F08A7B] cursor-pointer"
-            >
-              <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.drawer.trip.visitedCount(visitedCount, allSites.length)}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onReplayWelcome3d}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#D4C9B3] bg-[#FCFBF7]/90 px-3 text-[11px] font-medium text-[#1C1B18] transition-colors hover:border-[#B8332A]/45 hover:bg-white dark:border-[#3A342B] dark:bg-[#1E1C19] dark:text-[#F5F2EB] dark:hover:border-[#E06B60]/45 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8332A]"
+              >
+                <RotateCcw className="h-3 w-3 text-[#8B7347] dark:text-[#C4A86E]" aria-hidden="true" />
+                <span>{t.hero.replayWelcome3d}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenPassport}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#B8332A]/35 bg-[#B8332A]/8 px-3 font-mono-num text-[11px] font-semibold text-[#B8332A] transition-colors hover:bg-[#B8332A]/15 dark:border-[#E06B60]/35 dark:bg-[#B8332A]/20 dark:text-[#F08A7B] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8332A]"
+              >
+                <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.drawer.trip.visitedCount(visitedCount, allSites.length)}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* RIGHT SPLIT: Full-Bleed Featured Sanctuary Crossfade Card Stack with Parallax & Golden Hour Indicator */}
+        {/* RIGHT SPLIT: Full-Bleed Featured Sanctuary Crossfade Card Stack with 3D Tilt & Golden Hour Indicator */}
         <div
           onMouseEnter={() => setIsPaused(true)}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
+          onMouseLeave={() => setIsPaused(false)}
           className="relative flex min-h-[460px] flex-col justify-between overflow-hidden bg-[#EAE3D5] p-5 sm:p-8 lg:col-span-6 lg:min-h-[620px] lg:p-10 dark:bg-[#191714]"
         >
           {/* Ambient Blurred Background Wash synced to Active Plate */}
@@ -278,16 +348,25 @@ export function SplitHero({
             </div>
           </div>
 
-          {/* Center: Layered Archival Card Stack with Gentle Parallax & Crossfade */}
-          <div className="relative z-10 my-6 flex flex-1 items-center justify-center">
-            <div className="relative w-full max-w-[560px] aspect-[4/3]">
+          {/* Center: Layered 3D Archival Card Stack with Smooth Mouse/Gyroscope Perspective */}
+          <div className="relative z-10 my-6 flex flex-1 items-center justify-center perspective-1200">
+            <div
+              className="relative w-full max-w-[560px] aspect-[4/3] preserve-3d transition-transform duration-300 ease-out"
+              style={{
+                transform: prefersReducedMotion
+                  ? undefined
+                  : `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+              }}
+            >
               {/* Back-most Stacked Folio Plate */}
               {thirdSite?.imageUrl && !failedImageIds[thirdSite.id] && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-x-5 translate-y-4 rotate-[2.4deg] overflow-hidden rounded-2xl border border-[#DFD6C3]/80 bg-[#F7F4EC] opacity-55 shadow-md dark:border-[#3A342B] dark:bg-[#1E1C19]"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl border border-[#DFD6C3]/80 bg-[#F7F4EC] opacity-55 shadow-md transition-transform duration-300 ease-out dark:border-[#3A342B] dark:bg-[#1E1C19]"
                   style={{
-                    transform: `translate3d(${16 + parallax.x * 0.25}px, ${14 + parallax.y * 0.25}px, 0) rotate(2.4deg)`,
+                    transform: prefersReducedMotion
+                      ? 'translate3d(16px, 14px, 0) rotate(2.4deg)'
+                      : `translate3d(${16 + tilt.x * 0.25}px, ${14 + tilt.y * 0.25}px, -36px) rotate(2.4deg)`,
                   }}
                 >
                   <img
@@ -304,9 +383,11 @@ export function SplitHero({
               {nextSite?.imageUrl && !failedImageIds[nextSite.id] && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2 rotate-[1.15deg] overflow-hidden rounded-2xl border border-[#DFD6C3]/90 bg-[#F7F4EC] opacity-80 shadow-lg dark:border-[#3A342B] dark:bg-[#1E1C19]"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl border border-[#DFD6C3]/90 bg-[#F7F4EC] opacity-80 shadow-lg transition-transform duration-300 ease-out dark:border-[#3A342B] dark:bg-[#1E1C19]"
                   style={{
-                    transform: `translate3d(${8 + parallax.x * 0.5}px, ${7 + parallax.y * 0.5}px, 0) rotate(1.15deg)`,
+                    transform: prefersReducedMotion
+                      ? 'translate3d(8px, 7px, 0) rotate(1.15deg)'
+                      : `translate3d(${8 + tilt.x * 0.5}px, ${7 + tilt.y * 0.5}px, -16px) rotate(1.15deg)`,
                   }}
                 >
                   <img
@@ -321,9 +402,11 @@ export function SplitHero({
 
               {/* Active Front Featured Sanctuary Card */}
               <div
-                className="relative h-full w-full overflow-hidden rounded-2xl border border-[#F7F4EC]/70 bg-[#1C1B18] shadow-[0_24px_55px_-20px_rgba(28,27,24,0.45)] transition-transform duration-300 ease-out dark:border-[#4A4235]"
+                className="relative h-full w-full overflow-hidden rounded-2xl border border-[#F7F4EC]/70 bg-[#1C1B18] shadow-[0_28px_60px_-20px_rgba(28,27,24,0.5)] transition-transform duration-300 ease-out dark:border-[#4A4235]"
                 style={{
-                  transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)`,
+                  transform: prefersReducedMotion
+                    ? undefined
+                    : `translate3d(${tilt.x * 0.55}px, ${tilt.y * 0.55}px, 22px)`,
                 }}
               >
                 <AnimatePresence mode="wait">

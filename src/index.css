@@ -95,11 +95,153 @@
   letter-spacing: 0.01em;
 }
 
+/* 3D Architectural Welcome & Hero Depth Utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* 3D Extruded Editorial Serif Typography with Metallic Kinari Gold Shimmer */
+@keyframes kinari-shimmer {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -200% 50%;
+  }
+}
+
+.text-3d-sumi {
+  color: #1C1B18;
+  text-shadow:
+    0 1px 0 rgba(168, 139, 86, 0.55),
+    0 2px 0 rgba(138, 113, 68, 0.45),
+    0 3px 0 rgba(98, 79, 48, 0.35),
+    0 4px 0 rgba(62, 50, 32, 0.25),
+    0 10px 24px rgba(28, 27, 24, 0.22);
+}
+
+.dark .text-3d-sumi {
+  color: #F7F4EC;
+  text-shadow:
+    0 1px 0 rgba(196, 168, 110, 0.45),
+    0 2px 0 rgba(154, 127, 74, 0.38),
+    0 3px 0 rgba(105, 84, 46, 0.32),
+    0 4px 0 rgba(56, 44, 24, 0.28),
+    0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+.text-kinari-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #1C1B18 0%,
+    #1C1B18 36%,
+    #A88B56 48%,
+    #D6BC84 52%,
+    #A88B56 56%,
+    #1C1B18 68%,
+    #1C1B18 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kinari-shimmer 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 3px 0 rgba(168, 139, 86, 0.32)) drop-shadow(0 12px 22px rgba(28, 27, 24, 0.18));
+}
+
+.dark .text-kinari-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #F7F4EC 0%,
+    #F7F4EC 36%,
+    #C4A86E 48%,
+    #F2DFB2 52%,
+    #C4A86E 56%,
+    #F7F4EC 68%,
+    #F7F4EC 100%
+  );
+  filter: drop-shadow(0 3px 0 rgba(168, 139, 86, 0.38)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65));
+}
+
+.vermilion-glow {
+  text-shadow:
+    0 1px 0 rgba(132, 30, 23, 0.45),
+    0 2px 0 rgba(102, 22, 16, 0.3),
+    0 0 20px rgba(184, 51, 42, 0.32);
+}
+
+.dark .vermilion-glow {
+  text-shadow:
+    0 1px 0 rgba(120, 24, 18, 0.6),
+    0 0 26px rgba(240, 138, 123, 0.45);
+}
+
+/* Floating 3D Sakura Petals (Light Mode) */
+@keyframes sakura-drift {
+  0% {
+    transform: translate3d(0, -10%, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--petal-opacity, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--petal-sway, 42px), 48vh, 30px) rotateX(145deg) rotateY(95deg) rotateZ(120deg);
+    opacity: var(--petal-opacity, 0.72);
+  }
+  88% {
+    opacity: var(--petal-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(var(--petal-end-x, -26px), 108vh, -20px) rotateX(310deg) rotateY(220deg) rotateZ(270deg);
+    opacity: 0;
+  }
+}
+
+.animate-sakura-drift {
+  animation: sakura-drift var(--petal-duration, 15s) linear var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Rising Warm Golden Lantern Embers (Dark Mode) */
+@keyframes ember-rise {
+  0% {
+    transform: translate3d(0, 102%, 0) scale(0.75);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--ember-opacity, 0.75);
+  }
+  55% {
+    transform: translate3d(var(--ember-sway, 24px), 48%, 20px) scale(1.08);
+    opacity: var(--ember-opacity, 0.8);
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(var(--ember-end-x, -18px), -12%, -10px) scale(0.65);
+    opacity: 0;
+  }
+}
+
+.animate-ember-rise {
+  animation: ember-rise var(--ember-duration, 13s) ease-in-out var(--ember-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-torii-pulse {
+  .animate-torii-pulse,
+  .animate-sakura-drift,
+  .animate-ember-rise,
+  .text-kinari-shimmer {
     animation: none !important;
   }
   *, *::before, *::after {

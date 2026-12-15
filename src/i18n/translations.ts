@@ -39,6 +39,15 @@ export interface TranslationDictionary {
     ribbonFree: string;
     ribbonBilingual: string;
     featuredCaption: string;
+    replayWelcome3d: string;
+  };
+  welcome3d: {
+    headline: string;
+    subtitle: string;
+    verticalCalligraphy: string;
+    editionNote: string;
+    skipIntro: string;
+    ariaLabel: string;
   };
   search: {
     placeholder: string;
@@ -316,6 +325,15 @@ export const translations: Record<Language, TranslationDictionary> = {
       ribbonFree: '5 Free-Entry Grounds',
       ribbonBilingual: 'Native ja-JP Audio · JPY / INR / USD',
       featuredCaption: 'Plate I — Rokuon-ji (Kinkaku-ji), Historic Monuments of Ancient Kyoto',
+      replayWelcome3d: 'Replay Welcome 3D',
+    },
+    welcome3d: {
+      headline: 'WELCOME TO JAPAN',
+      subtitle: '日本へようこそ',
+      verticalCalligraphy: '日本へようこそ',
+      editionNote: 'Nihon Heritage · UNESCO Archival Monograph',
+      skipIntro: 'Skip Intro',
+      ariaLabel: 'Welcome to Japan architectural opening sequence',
     },
     search: {
       placeholder: 'Search by site name, prefecture, or nearest station...',
@@ -608,6 +626,15 @@ export const translations: Record<Language, TranslationDictionary> = {
       ribbonFree: '入場無料の遺産 5件収録',
       ribbonBilingual: '音声発音ガイド · JPY / INR / USD 対応',
       featuredCaption: '図版 I — 鹿苑寺（金閣寺）・古都京都の文化財',
+      replayWelcome3d: '3Dオープニング再生',
+    },
+    welcome3d: {
+      headline: '日本へようこそ',
+      subtitle: 'WELCOME TO JAPAN',
+      verticalCalligraphy: '日本へようこそ',
+      editionNote: '日本遺産 · ユネスコ世界遺産アーカイブ',
+      skipIntro: 'スキップ',
+      ariaLabel: '日本へようこそ 3D障子オープニング演出',
     },
     search: {
       placeholder: '遺産名・都道府県・最寄り駅で検索...',
