@@ -1,0 +1,6 @@
+{
+  "name": "Japan Heritage Atlas",
+  "description": "Bilingual English and Japanese guide to Japan's UNESCO World Heritage Sites with trip budgeting and an AI Heritage Guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

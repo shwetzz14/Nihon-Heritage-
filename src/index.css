@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Cormorant Garamond", "Noto Serif JP", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --washi-bg: #F7F4EC;
+    --washi-elevated: #FCFBF7;
+    --sumi-ink: #1C1B18;
+    --vermilion: #B8332A;
+    --kinari-gold: #A88B56;
+    --kinari-border: #DFD6C3;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Archival Washi paper texture with delicate organic fiber grain */
+.washi-canvas {
+  background-color: #F7F4EC;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(168, 139, 86, 0.055) 1px, transparent 0);
+  background-size: 240px 240px, 28px 28px;
+}
+
+.dark .washi-canvas {
+  background-color: #12110F;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(196, 168, 110, 0.04) 1px, transparent 0);
+  background-size: 240px 240px, 28px 28px;
+}
+
+/* Traditional Japanese vertical writing utility (tategaki) */
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* Editorial drop cap for Kinfolk-inspired monograph essays */
+.editorial-drop-cap::first-letter {
+  font-family: var(--font-display);
+  float: left;
+  font-size: 3.25rem;
+  line-height: 0.85;
+  padding-right: 0.65rem;
+  padding-top: 0.2rem;
+  font-weight: 600;
+  color: #B8332A;
+}
+
+.dark .editorial-drop-cap::first-letter {
+  color: #E06B60;
+}
+
+/* Subtle pulsing ring for map pins (disabled under prefers-reduced-motion) */
+@keyframes torii-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+.animate-torii-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: torii-pulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Dark mode optical legibility compensation */
+.dark body {
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-torii-pulse {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean PDF / Print output strictly for the Export Itinerary sheet */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-itinerary,
+  #printable-itinerary * {
+    visibility: visible;
+  }
+  #printable-itinerary {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
