@@ -333,7 +333,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       verticalCalligraphy: '日本へようこそ',
       editionNote: 'Nihon Heritage · UNESCO Archival Monograph',
       skipIntro: 'Skip Intro',
-      ariaLabel: 'Welcome to Japan architectural opening sequence',
+      ariaLabel: 'Welcome to Japan Shinkansen and Mount Fuji opening animation',
     },
     search: {
       placeholder: 'Search by site name, prefecture, or nearest station...',
@@ -634,7 +634,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       verticalCalligraphy: '日本へようこそ',
       editionNote: '日本遺産 · ユネスコ世界遺産アーカイブ',
       skipIntro: 'スキップ',
-      ariaLabel: '日本へようこそ 3D障子オープニング演出',
+      ariaLabel: '日本へようこそ 富士山と新幹線の3Dオープニング演出',
     },
     search: {
       placeholder: '遺産名・都道府県・最寄り駅で検索...',
