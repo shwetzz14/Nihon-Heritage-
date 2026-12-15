@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ArchivalPlateVariant, HeritageSite } from '../types/heritage';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -196,6 +196,10 @@ export function SiteMediaFrame({
 }: SiteMediaFrameProps & { showBadge?: boolean }) {
   const { language, t } = useLanguage();
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [site.imageUrl]);
 
   const altText =
     language === 'ja'

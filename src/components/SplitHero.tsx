@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { HeritageSite } from '../types/heritage';
 import { useLanguage } from '../i18n/LanguageContext';
 import { SpeakButton } from './SpeakButton';
+import { ArchivalPlate } from './ArchivalPlate';
 
 interface SplitHeroProps {
   allSites: HeritageSite[];
@@ -88,6 +89,11 @@ export function SplitHero({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
+
+  const markImageFailed = (id: string) => {
+    setFailedImageIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
 
   useEffect(() => {
     if (isPaused || featuredSites.length <= 1) return;
@@ -225,18 +231,21 @@ export function SplitHero({
         >
           {/* Ambient Blurred Background Wash synced to Active Plate */}
           <AnimatePresence mode="wait">
-            <motion.img
-              key={`bg-${activeSite.id}`}
-              src={activeSite.imageUrl}
-              alt=""
-              aria-hidden="true"
-              referrerPolicy="no-referrer"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.22 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.7 }}
-              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
-            />
+            {activeSite.imageUrl && !failedImageIds[activeSite.id] && (
+              <motion.img
+                key={`bg-${activeSite.id}`}
+                src={activeSite.imageUrl}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                onError={() => markImageFailed(activeSite.id)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.22 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7 }}
+                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+              />
+            )}
           </AnimatePresence>
 
           {/* Top Bar: Featured Sanctuary Label + Live Golden Hour in Japan Indicator */}
@@ -273,7 +282,7 @@ export function SplitHero({
           <div className="relative z-10 my-6 flex flex-1 items-center justify-center">
             <div className="relative w-full max-w-[560px] aspect-[4/3]">
               {/* Back-most Stacked Folio Plate */}
-              {thirdSite?.imageUrl && (
+              {thirdSite?.imageUrl && !failedImageIds[thirdSite.id] && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 translate-x-5 translate-y-4 rotate-[2.4deg] overflow-hidden rounded-2xl border border-[#DFD6C3]/80 bg-[#F7F4EC] opacity-55 shadow-md dark:border-[#3A342B] dark:bg-[#1E1C19]"
@@ -285,13 +294,14 @@ export function SplitHero({
                     src={thirdSite.imageUrl}
                     alt=""
                     referrerPolicy="no-referrer"
+                    onError={() => markImageFailed(thirdSite.id)}
                     className="h-full w-full object-cover opacity-70"
                   />
                 </div>
               )}
 
               {/* Middle Stacked Folio Plate */}
-              {nextSite?.imageUrl && (
+              {nextSite?.imageUrl && !failedImageIds[nextSite.id] && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2 rotate-[1.15deg] overflow-hidden rounded-2xl border border-[#DFD6C3]/90 bg-[#F7F4EC] opacity-80 shadow-lg dark:border-[#3A342B] dark:bg-[#1E1C19]"
@@ -303,6 +313,7 @@ export function SplitHero({
                     src={nextSite.imageUrl}
                     alt=""
                     referrerPolicy="no-referrer"
+                    onError={() => markImageFailed(nextSite.id)}
                     className="h-full w-full object-cover opacity-85"
                   />
                 </div>
@@ -324,12 +335,21 @@ export function SplitHero({
                     transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                     className="relative h-full w-full"
                   >
-                    <img
-                      src={activeSite.imageUrl}
-                      alt={activeTitle}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
+                    {activeSite.imageUrl && !failedImageIds[activeSite.id] ? (
+                      <img
+                        src={activeSite.imageUrl}
+                        alt={activeTitle}
+                        referrerPolicy="no-referrer"
+                        onError={() => markImageFailed(activeSite.id)}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <ArchivalPlate
+                        variant={activeSite.plateVariant ?? 'nara'}
+                        accessionNo={activeSite.accessionNo}
+                        caption={activeTitle}
+                      />
+                    )}
                     {/* Archival Inner Hairline Frame */}
                     <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#F7F4EC]/40" />
                     {/* Measured Contrast Scrim */}
