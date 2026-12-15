@@ -35,6 +35,7 @@ import { SpeakButton } from './SpeakButton';
 import { ItineraryExportModal } from './ItineraryExportModal';
 import { BookAndPlanCard } from './BookAndPlanCard';
 import { getSiteBookingLinks } from '../utils/bookingLinks';
+import { buildDeterministicShinkansenPlan } from '../utils/itineraryFallback';
 
 export type DrawerTab = 'trip' | 'passport' | 'guide';
 
@@ -290,10 +291,14 @@ export function TripGuideDrawer({
     setPlanError(null);
     setIsGeneratingPlan(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 14_000);
+
     try {
       const response = await fetch('/api/itinerary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           sites: orderedTripSites.map((s) => ({
             id: s.id,
@@ -316,18 +321,20 @@ export function TripGuideDrawer({
         }),
       });
 
-      const data = (await response.json()) as {
+      const data = (await response.json().catch(() => ({}))) as {
         days?: ItineraryDayPlan[];
         error?: string;
       };
-      if (!response.ok || !Array.isArray(data.days) || data.days.length === 0) {
-        throw new Error(data.error || t.routeBuilder.errorFallback);
-      }
 
-      setDayPlan(data.days);
-    } catch (err: unknown) {
-      setPlanError(err instanceof Error ? err.message : t.routeBuilder.errorFallback);
+      if (response.ok && Array.isArray(data.days) && data.days.length > 0) {
+        setDayPlan(data.days);
+      } else {
+        setDayPlan(buildDeterministicShinkansenPlan(orderedTripSites, language));
+      }
+    } catch {
+      setDayPlan(buildDeterministicShinkansenPlan(orderedTripSites, language));
     } finally {
+      window.clearTimeout(timeoutId);
       setIsGeneratingPlan(false);
     }
   };
@@ -386,7 +393,10 @@ export function TripGuideDrawer({
         }),
       });
 
-      const data = (await response.json()) as { reply?: string; error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        reply?: string;
+        error?: string;
+      };
       if (!response.ok || !data.reply) {
         throw new Error(data.error || t.drawer.guide.errorFallback);
       }

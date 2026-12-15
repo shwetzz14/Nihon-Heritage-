@@ -2,16 +2,17 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     return null;
   }
@@ -157,13 +158,10 @@ async function startServer() {
       }));
 
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: GEMINI_MODEL,
         contents,
         config: {
           systemInstruction,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.LOW,
-          },
         },
       });
 
@@ -248,13 +246,10 @@ Include every provided site id exactly once across the days.`;
         : `Travelers: ${Math.max(1, Math.min(12, Number(body.travelers) || 2))}\nSelected UNESCO Sites:\n${siteLines}\n\nOrganize these into the most geographically efficient day-by-day route in the requested JSON format.`;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: GEMINI_MODEL,
         contents: userPrompt,
         config: {
           systemInstruction,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.LOW,
-          },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -303,7 +298,12 @@ Include every provided site id exactly once across the days.`;
         });
       }
 
-      const parsed = JSON.parse(rawText) as {
+      const cleanedJson = rawText
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      const parsed = JSON.parse(cleanedJson) as {
         days?: Array<{
           dayNumber: number;
           regionTitle: string;

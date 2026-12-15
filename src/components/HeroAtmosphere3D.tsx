@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { HotaruFireflyCanvas } from './HotaruFireflyCanvas';
 
 interface ParticleSpec {
   id: number;
@@ -11,24 +12,23 @@ interface ParticleSpec {
   opacity: number;
   blurClass: string;
   color: string;
-  emberColor: string;
 }
 
 const PARTICLES: ParticleSpec[] = [
-  { id: 1, left: '6%', size: 15, duration: '15.5s', delay: '-2.1s', sway: '42px', endX: '-18px', opacity: 0.72, blurClass: 'blur-[0.4px]', color: '#F2B8C2', emberColor: '#E9C27B' },
-  { id: 2, left: '14%', size: 11, duration: '19s', delay: '-9.4s', sway: '-30px', endX: '24px', opacity: 0.52, blurClass: 'blur-[1.4px]', color: '#F7D2D8', emberColor: '#D99B52' },
-  { id: 3, left: '23%', size: 18, duration: '13.8s', delay: '-5.2s', sway: '54px', endX: '-12px', opacity: 0.65, blurClass: 'blur-[1px]', color: '#E8A4B0', emberColor: '#F3CF8A' },
-  { id: 4, left: '31%', size: 12, duration: '17.2s', delay: '-12.6s', sway: '-38px', endX: '28px', opacity: 0.62, blurClass: 'blur-[0.3px]', color: '#F5C4CC', emberColor: '#E59F52' },
-  { id: 5, left: '41%', size: 14, duration: '16.4s', delay: '-3.8s', sway: '36px', endX: '-24px', opacity: 0.58, blurClass: 'blur-[0.6px]', color: '#F0B6C0', emberColor: '#F0C77A' },
-  { id: 6, left: '51%', size: 10, duration: '21s', delay: '-14.2s', sway: '-26px', endX: '18px', opacity: 0.48, blurClass: 'blur-[1.6px]', color: '#F8D7DD', emberColor: '#D48A45' },
-  { id: 7, left: '60%', size: 16, duration: '14.6s', delay: '-7.5s', sway: '48px', endX: '-22px', opacity: 0.7, blurClass: 'blur-[0.4px]', color: '#ECAAB6', emberColor: '#F4CE85' },
-  { id: 8, left: '69%', size: 13, duration: '18.3s', delay: '-1.4s', sway: '-42px', endX: '20px', opacity: 0.6, blurClass: 'blur-[0.8px]', color: '#F4C6CE', emberColor: '#E3A45B' },
-  { id: 9, left: '78%', size: 19, duration: '14.2s', delay: '-11.1s', sway: '52px', endX: '-32px', opacity: 0.54, blurClass: 'blur-[1.8px]', color: '#E9A5B2', emberColor: '#F2C06B' },
-  { id: 10, left: '86%', size: 12, duration: '16.8s', delay: '-4.9s', sway: '-34px', endX: '14px', opacity: 0.68, blurClass: 'blur-[0.3px]', color: '#F6CCD3', emberColor: '#E8B568' },
-  { id: 11, left: '93%', size: 15, duration: '19.5s', delay: '-8.7s', sway: '30px', endX: '-26px', opacity: 0.56, blurClass: 'blur-[1.1px]', color: '#F0B4BF', emberColor: '#DC9448' },
-  { id: 12, left: '47%', size: 17, duration: '15.9s', delay: '-13.4s', sway: '44px', endX: '-16px', opacity: 0.46, blurClass: 'blur-[2px]', color: '#F7CFD6', emberColor: '#F6D798' },
-  { id: 13, left: '19%', size: 13, duration: '20.2s', delay: '-16.1s', sway: '-28px', endX: '22px', opacity: 0.55, blurClass: 'blur-[0.7px]', color: '#EEB0BB', emberColor: '#E2A65A' },
-  { id: 14, left: '73%', size: 11, duration: '17.6s', delay: '-6.3s', sway: '38px', endX: '-20px', opacity: 0.64, blurClass: 'blur-[0.4px]', color: '#F5C4CC', emberColor: '#F1C574' },
+  { id: 1, left: '6%', size: 15, duration: '15.5s', delay: '-2.1s', sway: '42px', endX: '-18px', opacity: 0.72, blurClass: 'blur-[0.4px]', color: '#F2B8C2' },
+  { id: 2, left: '14%', size: 11, duration: '19s', delay: '-9.4s', sway: '-30px', endX: '24px', opacity: 0.52, blurClass: 'blur-[1.4px]', color: '#F7D2D8' },
+  { id: 3, left: '23%', size: 18, duration: '13.8s', delay: '-5.2s', sway: '54px', endX: '-12px', opacity: 0.65, blurClass: 'blur-[1px]', color: '#E8A4B0' },
+  { id: 4, left: '31%', size: 12, duration: '17.2s', delay: '-12.6s', sway: '-38px', endX: '28px', opacity: 0.62, blurClass: 'blur-[0.3px]', color: '#F5C4CC' },
+  { id: 5, left: '41%', size: 14, duration: '16.4s', delay: '-3.8s', sway: '36px', endX: '-24px', opacity: 0.58, blurClass: 'blur-[0.6px]', color: '#F0B6C0' },
+  { id: 6, left: '51%', size: 10, duration: '21s', delay: '-14.2s', sway: '-26px', endX: '18px', opacity: 0.48, blurClass: 'blur-[1.6px]', color: '#F8D7DD' },
+  { id: 7, left: '60%', size: 16, duration: '14.6s', delay: '-7.5s', sway: '48px', endX: '-22px', opacity: 0.7, blurClass: 'blur-[0.4px]', color: '#ECAAB6' },
+  { id: 8, left: '69%', size: 13, duration: '18.3s', delay: '-1.4s', sway: '-42px', endX: '20px', opacity: 0.6, blurClass: 'blur-[0.8px]', color: '#F4C6CE' },
+  { id: 9, left: '78%', size: 19, duration: '14.2s', delay: '-11.1s', sway: '52px', endX: '-32px', opacity: 0.54, blurClass: 'blur-[1.8px]', color: '#E9A5B2' },
+  { id: 10, left: '86%', size: 12, duration: '16.8s', delay: '-4.9s', sway: '-34px', endX: '14px', opacity: 0.68, blurClass: 'blur-[0.3px]', color: '#F6CCD3' },
+  { id: 11, left: '93%', size: 15, duration: '19.5s', delay: '-8.7s', sway: '30px', endX: '-26px', opacity: 0.56, blurClass: 'blur-[1.1px]', color: '#F0B4BF' },
+  { id: 12, left: '47%', size: 17, duration: '15.9s', delay: '-13.4s', sway: '44px', endX: '-16px', opacity: 0.46, blurClass: 'blur-[2px]', color: '#F7CFD6' },
+  { id: 13, left: '19%', size: 13, duration: '20.2s', delay: '-16.1s', sway: '-28px', endX: '22px', opacity: 0.55, blurClass: 'blur-[0.7px]', color: '#EEB0BB' },
+  { id: 14, left: '73%', size: 11, duration: '17.6s', delay: '-6.3s', sway: '38px', endX: '-20px', opacity: 0.64, blurClass: 'blur-[0.4px]', color: '#F5C4CC' },
 ];
 
 export function usePrefersReducedMotion(): boolean {
@@ -107,31 +107,9 @@ export function SakuraEmberField({ density = 'hero' }: SakuraEmberFieldProps) {
         ))}
       </div>
 
-      {/* Dark Mode: Warm Rising Golden Lantern Embers */}
-      <div className="hidden dark:block absolute inset-0 preserve-3d">
-        {list.map((p) => {
-          const emberSize = Math.max(4, Math.round(p.size * 0.34));
-          return (
-            <span
-              key={`ember-${p.id}`}
-              className={`animate-ember-rise absolute bottom-0 rounded-full ${p.blurClass}`}
-              style={
-                {
-                  left: p.left,
-                  width: `${emberSize}px`,
-                  height: `${emberSize}px`,
-                  backgroundColor: p.emberColor,
-                  boxShadow: `0 0 ${emberSize * 3}px ${p.emberColor}, 0 0 ${emberSize * 1.2}px #B8332A`,
-                  '--ember-duration': p.duration,
-                  '--ember-delay': p.delay,
-                  '--ember-sway': p.sway,
-                  '--ember-end-x': p.endX,
-                  '--ember-opacity': p.opacity,
-                } as React.CSSProperties
-              }
-            />
-          );
-        })}
+      {/* Dark Mode: Bioluminescent Golden-Green Fireflies (Hotaru / Jugnu) */}
+      <div className="hidden dark:block absolute inset-0">
+        <HotaruFireflyCanvas density={density} reducedMotion={prefersReducedMotion} />
       </div>
     </div>
   );

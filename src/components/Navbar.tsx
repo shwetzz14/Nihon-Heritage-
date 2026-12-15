@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
   Moon,
@@ -5,9 +6,11 @@ import {
   ShoppingBag,
   Sun,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { Currency } from '../types/heritage';
+import { HotaruToggleBurst } from './HotaruFireflyCanvas';
+import { usePrefersReducedMotion } from './HeroAtmosphere3D';
 
 interface NavbarProps {
   tripCount: number;
@@ -26,10 +29,37 @@ export function Navbar({
   onOpenCommandSearch,
   onJumpToMap,
 }: NavbarProps) {
-  const { language, toggleLanguage, t, currency, setCurrency, theme, toggleTheme } = useLanguage();
+  const {
+    language,
+    toggleLanguage,
+    t,
+    currency,
+    setCurrency,
+    theme,
+    toggleTheme,
+    nightTransition,
+  } = useLanguage();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [lanternPulseKey, setLanternPulseKey] = useState<number>(0);
+
+  useEffect(() => {
+    if (nightTransition && !prefersReducedMotion) {
+      setLanternPulseKey(nightTransition.id);
+    }
+  }, [nightTransition, prefersReducedMotion]);
+
+  const handleThemeToggleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#DFD6C3]/80 bg-[#F7F4EC]/80 backdrop-blur-xl transition-colors dark:border-[#2F2B25]/85 dark:bg-[#12110F]/82">
+    <>
+      <HotaruToggleBurst event={nightTransition} reducedMotion={prefersReducedMotion} />
+      <header className="sticky top-0 z-40 border-b border-[#DFD6C3]/80 bg-[#F7F4EC]/80 backdrop-blur-xl transition-colors duration-700 dark:border-[#2F2B25]/85 dark:bg-[#12110F]/84">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         {/* Brand Zone: Animated 日 Hanko Seal Logo + Single-Line Wordmark */}
         <a
@@ -172,19 +202,53 @@ export function Navbar({
             {currency}
           </button>
 
-          {/* Theme Toggle */}
+          {/* Theme Toggle with Subtle Japanese Paper-Lantern Glow Pulse */}
           <button
+            key={lanternPulseKey > 0 && theme === 'dark' ? `lantern-${lanternPulseKey}` : 'lantern-idle'}
             type="button"
-            onClick={toggleTheme}
+            onClick={handleThemeToggleClick}
             aria-label={theme === 'dark' ? t.nav.toggleThemeLight : t.nav.toggleThemeDark}
             title={theme === 'dark' ? t.nav.toggleThemeLight : t.nav.toggleThemeDark}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DFD6C3] bg-white/85 text-stone-700 transition-colors hover:bg-white hover:text-[#1C1B18] dark:border-[#353028] dark:bg-[#1B1917] dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8332A]"
+            className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-500 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8332A] ${
+              theme === 'dark'
+                ? `border-[#FBBF24]/45 bg-[#1B1813] text-[#FBBF24] shadow-[0_0_14px_rgba(251,191,36,0.22)] hover:border-[#D9F99D]/60 hover:bg-[#231F18] hover:text-[#D9F99D] ${
+                    lanternPulseKey > 0 && !prefersReducedMotion ? 'animate-lantern-pulse' : ''
+                  }`
+                : 'border-[#DFD6C3] bg-white/85 text-stone-700 hover:bg-white hover:text-[#1C1B18]'
+            }`}
           >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4" aria-hidden="true" />
+            {/* Soft Inner Paper-Lantern Glow Core in Dark Mode */}
+            {theme === 'dark' && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-1 rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.26)_0%,rgba(217,249,157,0.1)_55%,transparent_100%)]"
+              />
             )}
+            <AnimatePresence mode="wait" initial={false}>
+              {theme === 'dark' ? (
+                <motion.span
+                  key="sun-lantern"
+                  initial={prefersReducedMotion ? { opacity: 1 } : { rotate: -45, scale: 0.65, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { rotate: 45, scale: 0.65, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 inline-flex"
+                >
+                  <Sun className="h-4 w-4 drop-shadow-[0_0_6px_rgba(251,191,36,0.65)]" aria-hidden="true" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="moon-dusk"
+                  initial={prefersReducedMotion ? { opacity: 1 } : { rotate: 45, scale: 0.65, opacity: 0 }}
+                  animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { rotate: -45, scale: 0.65, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 inline-flex"
+                >
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
 
           {/* Trip Bag Counter Action */}
@@ -202,5 +266,6 @@ export function Navbar({
         </div>
       </div>
     </header>
+    </>
   );
 }

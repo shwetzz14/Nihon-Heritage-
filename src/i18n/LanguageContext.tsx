@@ -14,6 +14,12 @@ const CURRENCY_RATES: Record<Currency, number> = {
   USD: 1 / 152,
 };
 
+export interface NightTransitionEvent {
+  id: number;
+  x: number;
+  y: number;
+}
+
 interface LanguageContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -23,7 +29,8 @@ interface LanguageContextValue {
   setCurrency: (currency: Currency) => void;
   formatFee: (jpyAmount: number, options?: { showFreeLabel?: boolean }) => string;
   theme: Theme;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: { x: number; y: number }) => void;
+  nightTransition: NightTransitionEvent | null;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
@@ -68,6 +75,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(readInitialLanguage);
   const [currency, setCurrencyState] = useState<Currency>(readInitialCurrency);
   const [theme, setThemeState] = useState<Theme>(readInitialTheme);
+  const [nightTransition, setNightTransition] = useState<NightTransitionEvent | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = language === 'ja' ? 'ja' : 'en';
@@ -117,6 +125,24 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       return `$${converted.toFixed(converted >= 100 ? 0 : 2)}`;
     };
 
+    const toggleTheme = (origin?: { x: number; y: number }) => {
+      setThemeState((prev) => {
+        const next: Theme = prev === 'light' ? 'dark' : 'light';
+        if (next === 'dark') {
+          const fallbackX = typeof window !== 'undefined' ? window.innerWidth - 140 : 800;
+          const fallbackY = 32;
+          setNightTransition({
+            id: Date.now(),
+            x: origin?.x ?? fallbackX,
+            y: origin?.y ?? fallbackY,
+          });
+        } else {
+          setNightTransition(null);
+        }
+        return next;
+      });
+    };
+
     return {
       language,
       setLanguage: setLanguageState,
@@ -126,9 +152,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setCurrency: setCurrencyState,
       formatFee,
       theme,
-      toggleTheme: () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light')),
+      toggleTheme,
+      nightTransition,
     };
-  }, [language, currency, theme]);
+  }, [language, currency, theme, nightTransition]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

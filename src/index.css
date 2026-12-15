@@ -234,6 +234,43 @@
   will-change: transform, opacity;
 }
 
+/* Subtle Japanese paper-lantern (Chochin) glow pulse on Night Mode toggle */
+@keyframes lantern-glow-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55), 0 0 12px rgba(217, 249, 157, 0.4);
+  }
+  45% {
+    box-shadow: 0 0 0 9px rgba(251, 191, 36, 0.14), 0 0 22px rgba(251, 191, 36, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgba(251, 191, 36, 0), 0 0 10px rgba(251, 191, 36, 0.2);
+  }
+}
+
+.animate-lantern-pulse {
+  animation: lantern-glow-pulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth 0.8s twilight dusk ripple wave across the Hero when entering Night Mode */
+@keyframes twilight-dusk-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.05);
+    opacity: 0.92;
+  }
+  58% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.animate-twilight-ripple {
+  animation: twilight-dusk-ripple 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -241,6 +278,8 @@
   .animate-torii-pulse,
   .animate-sakura-drift,
   .animate-ember-rise,
+  .animate-lantern-pulse,
+  .animate-twilight-ripple,
   .text-kinari-shimmer {
     animation: none !important;
   }

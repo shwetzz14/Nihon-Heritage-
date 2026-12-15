@@ -86,9 +86,21 @@ export function SplitHero({
   onOpenPassport,
   onReplayWelcome3d,
 }: SplitHeroProps) {
-  const { language, t } = useLanguage();
+  const { language, t, nightTransition } = useLanguage();
   const goldenHour = useJapanGoldenHour();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [duskRipple, setDuskRipple] = useState<{ id: number; leftPercent: number } | null>(null);
+
+  useEffect(() => {
+    if (!nightTransition || prefersReducedMotion) return;
+    const vw = typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 1280;
+    const leftPercent = Math.max(8, Math.min(96, (nightTransition.x / vw) * 100));
+    setDuskRipple({ id: nightTransition.id, leftPercent });
+    const timer = window.setTimeout(() => {
+      setDuskRipple((cur) => (cur?.id === nightTransition.id ? null : cur));
+    }, 840);
+    return () => window.clearTimeout(timer);
+  }, [nightTransition, prefersReducedMotion]);
 
   const featuredSites = useMemo(
     () => allSites.filter((s) => Boolean(s.imageUrl)),
@@ -161,16 +173,34 @@ export function SplitHero({
       aria-label={t.hero.featuredSanctuary}
       onMouseMove={handleHeroMouseMove}
       onMouseLeave={handleHeroMouseLeave}
-      className="relative overflow-hidden border-b border-[#DFD6C3] dark:border-[#2F2B25]"
+      className="relative overflow-hidden border-b border-[#DFD6C3] transition-colors duration-[800ms] ease-out dark:border-[#2F2B25] dark:bg-[#12110F]"
     >
-      {/* Floating 3D Sakura Petals (Light) & Warm Golden Lantern Embers (Dark) across Hero */}
+      {/* Smooth 0.8s Twilight Dusk Ripple / Crossfade Wave when Entering Night Mode */}
+      {duskRipple && !prefersReducedMotion && (
+        <div
+          key={duskRipple.id}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+        >
+          <span
+            className="animate-twilight-ripple absolute top-0 block h-[1100px] w-[1100px] rounded-full"
+            style={{
+              left: `${duskRipple.leftPercent}%`,
+              background:
+                'radial-gradient(circle, rgba(18,17,15,0.88) 0%, rgba(28,25,36,0.72) 48%, rgba(251,191,36,0.22) 72%, rgba(217,249,157,0.12) 84%, transparent 100%)',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Floating 3D Sakura Petals (Light) & Bioluminescent Hotaru Fireflies (Dark) across Hero */}
       <div className="pointer-events-none absolute inset-0 z-20">
         <SakuraEmberField density="hero" />
       </div>
 
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch lg:grid-cols-12">
         {/* LEFT SPLIT: Washi Paper Canvas with 3D Mount Fuji/Torii Watermark & Editorial Typography */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-[#F7F4EC]/75 px-5 py-10 sm:px-8 lg:col-span-6 lg:border-r lg:border-[#DFD6C3] lg:px-12 lg:py-16 dark:bg-[#141311]/75 dark:lg:border-[#2F2B25]">
+        <div className="relative flex flex-col justify-between overflow-hidden bg-[#F7F4EC]/75 px-5 py-10 transition-colors duration-[800ms] ease-out sm:px-8 lg:col-span-6 lg:border-r lg:border-[#DFD6C3] lg:px-12 lg:py-16 dark:bg-[#12110F]/92 dark:lg:border-[#2F2B25]">
           {/* Minimalist 3D Layered Torii Gate & Mount Fuji Silhouette Backdrop */}
           <LayeredJapanBackdrop3D
             tiltX={prefersReducedMotion ? 0 : tilt.x}
@@ -297,7 +327,7 @@ export function SplitHero({
         <div
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative flex min-h-[460px] flex-col justify-between overflow-hidden bg-[#EAE3D5] p-5 sm:p-8 lg:col-span-6 lg:min-h-[620px] lg:p-10 dark:bg-[#191714]"
+          className="relative flex min-h-[460px] flex-col justify-between overflow-hidden bg-[#EAE3D5] p-5 transition-colors duration-[800ms] ease-out sm:p-8 lg:col-span-6 lg:min-h-[620px] lg:p-10 dark:bg-[#12110F]"
         >
           {/* Ambient Blurred Background Wash synced to Active Plate */}
           <AnimatePresence mode="wait">
