@@ -167,17 +167,62 @@
   filter: drop-shadow(0 3px 0 rgba(168, 139, 86, 0.38)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65));
 }
 
-.vermilion-glow {
+.font-playfair-900 {
+  font-family: "Playfair Display", "Shippori Mincho", Georgia, serif;
+  font-weight: 900;
+}
+
+.font-shippori {
+  font-family: "Shippori Mincho", "Noto Serif JP", serif;
+}
+
+/* Bold 3D-extruded serif typography via stacked text-shadow depth layers */
+.text-welcome-3d {
+  color: #1C1B18;
   text-shadow:
-    0 1px 0 rgba(132, 30, 23, 0.45),
-    0 2px 0 rgba(102, 22, 16, 0.3),
-    0 0 20px rgba(184, 51, 42, 0.32);
+    1px 1px 0 #DFD6C3,
+    2px 2px 0 #C7B99B,
+    3px 3px 0 #A8946D,
+    4px 4px 0 #89734D,
+    5px 5px 0 #6B5636,
+    6px 6px 0 #4B3C26,
+    7px 7px 0 rgba(28, 27, 24, 0.72),
+    8px 14px 22px rgba(28, 27, 24, 0.28),
+    0 0 26px rgba(247, 244, 236, 0.85);
+}
+
+.dark .text-welcome-3d {
+  color: #F7F4EC;
+  text-shadow:
+    1px 1px 0 #D8CCB4,
+    2px 2px 0 #B69D70,
+    3px 3px 0 #8F764A,
+    4px 4px 0 #6C5532,
+    5px 5px 0 #4D3B21,
+    6px 6px 0 #312514,
+    7px 7px 0 rgba(12, 10, 8, 0.85),
+    8px 16px 28px rgba(0, 0, 0, 0.78),
+    0 0 24px rgba(184, 51, 42, 0.22);
+}
+
+.vermilion-glow {
+  color: #B8332A;
+  text-shadow:
+    1px 1px 0 rgba(124, 24, 18, 0.55),
+    2px 2px 0 rgba(92, 16, 12, 0.35),
+    0 0 12px rgba(184, 51, 42, 0.5),
+    0 0 28px rgba(184, 51, 42, 0.34),
+    0 0 42px rgba(232, 118, 84, 0.24);
 }
 
 .dark .vermilion-glow {
+  color: #E25449;
   text-shadow:
-    0 1px 0 rgba(120, 24, 18, 0.6),
-    0 0 26px rgba(240, 138, 123, 0.45);
+    1px 1px 0 rgba(110, 20, 15, 0.75),
+    2px 2px 0 rgba(70, 12, 9, 0.5),
+    0 0 14px rgba(226, 84, 73, 0.65),
+    0 0 32px rgba(184, 51, 42, 0.52),
+    0 0 52px rgba(245, 158, 11, 0.24);
 }
 
 /* Floating 3D Sakura Petals (Light Mode) */

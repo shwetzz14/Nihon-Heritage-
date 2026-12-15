@@ -631,10 +631,10 @@ export const translations: Record<Language, TranslationDictionary> = {
     welcome3d: {
       headline: '日本へようこそ',
       subtitle: 'WELCOME TO JAPAN',
-      verticalCalligraphy: '日本へようこそ',
+      verticalCalligraphy: '日本遺産へ',
       editionNote: '日本遺産 · ユネスコ世界遺産アーカイブ',
       skipIntro: 'スキップ',
-      ariaLabel: '日本へようこそ 富士山と新幹線の3Dオープニング演出',
+      ariaLabel: '日本へようこそ 富士山と新幹線のオープニング演出',
     },
     search: {
       placeholder: '遺産名・都道府県・最寄り駅で検索...',
